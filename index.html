@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天工开物 · 交互可视化</title>
+<style>
+@font-face{font-family:"TGSerif";src:url("file:///C:/Windows/Fonts/NotoSerifSC-VF.ttf") format("truetype");font-weight:200 900;}
+@font-face{font-family:"TGSans";src:url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf") format("truetype");font-weight:100 900;}
+:root{--paper:#F2ECE0;--paper2:#EAE1CF;--ink:#14130F;--ink2:#46443D;--ink3:#7C766A;--ochre:#8A6633;--indigo:#1B3A5C;--verm:#A5382A;--rule:#C8BCA5;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:"TGSerif","Noto Serif SC","Songti SC","SimSun",serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+a{color:inherit;text-decoration:none}
+.sans{font-family:"TGSans","Noto Sans SC","Microsoft YaHei",sans-serif}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(242,236,224,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.nav b{font-size:17px;letter-spacing:.24em}
+.nav nav{display:flex;gap:26px}
+.nav nav a{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:13px;letter-spacing:.16em;color:var(--ink3)}
+.nav nav a:hover{color:var(--verm)}
+
+/* hero */
+.hero{padding:74px 0 56px;border-bottom:1px solid var(--rule)}
+.kick{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:12px;letter-spacing:.34em;color:var(--verm)}
+h1{margin-top:14px;font-size:74px;line-height:1.02;font-weight:900;letter-spacing:.04em}
+.hero .sub{margin-top:18px;font-family:"TGSans","Noto Sans SC",sans-serif;font-size:19px;letter-spacing:.12em;color:var(--ink2)}
+.hero .lead{margin-top:16px;max-width:760px;font-size:16px;line-height:1.9;color:var(--ink3)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.chip{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:12px;letter-spacing:.14em;border:1px solid var(--rule);padding:8px 14px;border-radius:2px;color:var(--ink2)}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+
+/* section */
+section{padding:56px 0;border-bottom:1px solid var(--rule)}
+.sh{display:flex;align-items:baseline;gap:16px}
+.sh .n{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:12px;letter-spacing:.3em;color:var(--verm)}
+.sh h2{font-size:34px;font-weight:900;letter-spacing:.04em}
+.sh p{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:13px;color:var(--ink3);margin-left:auto;letter-spacing:.06em}
+
+/* flow */
+.flowgrid{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:18px;margin-top:28px}
+.col h3{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:11px;letter-spacing:.3em;color:var(--ink3);padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.item{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid rgba(200,188,165,.6);padding:11px 6px;cursor:pointer;color:var(--ink);font-family:inherit;transition:background .18s}
+.item .t{font-size:19px;font-weight:900;letter-spacing:.06em}
+.item .d{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:11px;color:var(--ink3);letter-spacing:.08em;margin-top:4px;display:block}
+.item:hover,.item.on{background:var(--paper2)}
+.item.on .t{color:var(--verm)}
+.mid .item{display:flex;align-items:baseline;gap:10px}
+.mid .item .num{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:11px;color:var(--ink3);width:52px;flex:0 0 52px;letter-spacing:.1em}
+.mid .item .t{font-size:21px}
+.mid .item .kw{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:11px;color:var(--ink3);margin-left:auto;letter-spacing:.06em}
+.item.dim{opacity:.28}
+.mid .item.hit{box-shadow:inset 3px 0 0 var(--verm)}
+.hint{margin-top:18px;font-family:"TGSans","Noto Sans SC",sans-serif;font-size:13px;color:var(--ink3);letter-spacing:.05em;min-height:20px}
+.hint b{color:var(--verm)}
+
+/* vols */
+.volgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:28px}
+.vol{background:none;border:1px solid var(--rule);border-left:4px solid var(--ochre);padding:12px 10px;text-align:left;cursor:pointer;font-family:inherit;transition:.18s}
+.vol.m{border-left-color:var(--indigo)} .vol.l{border-left-color:var(--verm)}
+.vol .i{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:10px;color:var(--ink3);letter-spacing:.12em}
+.vol .n{font-size:22px;font-weight:900;letter-spacing:.08em;margin-top:4px}
+.vol:hover,.vol.on{background:var(--paper2);border-color:var(--ink)}
+.detail{margin-top:22px;display:grid;grid-template-columns:220px 1fr;gap:26px;border-top:2px solid var(--ink);padding-top:20px;min-height:130px}
+.detail .big{font-size:46px;font-weight:900;letter-spacing:.08em}
+.detail .meta{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:12px;letter-spacing:.18em;color:var(--ink3);margin-top:8px}
+.detail .txt p{font-size:16px;line-height:1.9;color:var(--ink2);max-width:700px}
+.detail .txt .tag{display:inline-block;font-family:"TGSans","Noto Sans SC",sans-serif;font-size:11px;letter-spacing:.16em;border:1px solid var(--verm);color:var(--verm);padding:4px 10px;margin-bottom:12px}
+
+/* timeline */
+.tl{margin-top:30px;position:relative;padding-top:44px;height:290px}
+.tl .line{position:absolute;left:0;right:0;top:44px;height:2px;background:var(--ink);cursor:pointer}
+.tl .mk{position:absolute;top:-7px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%);background:var(--ochre);cursor:pointer;transition:.18s}
+.tl .mk.red{background:var(--verm)} .tl .mk.blue{background:var(--indigo)}
+.tl .mk.on{box-shadow:0 0 0 6px rgba(165,56,42,.18)}
+.tl .mk .lb{position:absolute;top:24px;left:50%;transform:translateX(-50%);width:210px;text-align:center}
+.tl .mk .lb b{display:block;font-family:"TGSans","Noto Sans SC",sans-serif;font-size:14px;font-weight:900;letter-spacing:.06em;color:var(--ink)}
+.tl .mk .lb i{display:block;font-style:normal;font-family:"TGSans","Noto Sans SC",sans-serif;font-size:11px;letter-spacing:.04em;color:var(--ink3);margin-top:4px}
+.tl .mk.r2 .lb{top:82px}
+.tl .mk.r3 .lb{top:140px}
+.readout{margin-top:34px;border-left:4px solid var(--verm);padding-left:18px;min-height:80px}
+.readout b{font-size:30px;font-weight:900}
+.readout p{font-family:"TGSans","Noto Sans SC",sans-serif;font-size:14px;line-height:1.9;color:var(--ink2);margin-top:8px;max-width:820px}
+
+footer{padding:44px 0 70px;font-family:"TGSans","Noto Sans SC",sans-serif;font-size:12px;color:var(--ink3);line-height:2;letter-spacing:.04em}
+footer b{color:var(--ink);letter-spacing:.14em}
+</style>
+</head>
+<body>
+
+<div class="nav"><div class="wrap">
+  <b>天 工 开 物</b>
+  <nav>
+    <a href="#flow">物 · 工 · 用</a>
+    <a href="#vols">十八卷</a>
+    <a href="#time">版本之流</a>
+  </nav>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="kick">信 息 可 视 化 · 交 互 呈 现</div>
+  <h1>天工开物</h1>
+  <div class="sub">一部明代工艺百科的六种读法</div>
+  <div class="lead">把平面的图表变成可以点开的东西：点一样自然之物，看它经过哪几卷变成日用品；点一个卷名，看它今天对应什么；拖动时间，看一部书如何被翻刻与翻译。</div>
+  <div class="chips">
+    <span class="chip">维度一 · 著作本体</span><span class="chip">维度二 · 物质流域</span>
+    <span class="chip">维度三 · 工序拆解</span><span class="chip">维度四 · 版本流布</span>
+    <span class="chip">维度五 · 当代之应</span><span class="chip">维度六 · 人物与时</span>
+  </div>
+</div></header>
+
+<section id="flow"><div class="wrap">
+  <div class="sh"><span class="n">交 互 一</span><h2>物 · 工 · 用</h2><p>点击左侧的「物」或右侧的「用」，中间高亮连通的卷</p></div>
+  <div class="flowgrid">
+    <div class="col" id="left"></div>
+    <div class="col mid" id="mid"></div>
+    <div class="col" id="right"></div>
+  </div>
+  <div class="hint" id="hint">未选择 · 共 18 卷，7 类自然之物，8 类民生日用。</div>
+</div></section>
+
+<section id="vols"><div class="wrap">
+  <div class="sh"><span class="n">交 互 二</span><h2>十八卷的索引</h2><p>点一个卷，看它今天对应什么</p></div>
+  <div class="volgrid" id="vols1"></div>
+  <div class="detail" id="detail"></div>
+</div></section>
+
+<section id="time"><div class="wrap">
+  <div class="sh"><span class="n">交 互 三</span><h2>版本之流</h2><p>点圆点，看一次翻刻或翻译</p></div>
+  <div class="tl" id="tl"></div>
+  <div class="readout" id="readout"></div>
+</div></section>
+
+<footer><div class="wrap">
+  <b>邓健翔　视觉241　20240656</b><br>
+  数据来源：《天工开物》明崇祯十年（1637）涂绍煃刻本十八卷卷目与原文；版本节点据通行版本学研究整理。<br>
+  
+</div></footer>
+
+<script>
+var VOLS=[
+ ["卷一","乃粒","稻麦栽培","作物栽培 · 育种","杂交稻 · 育秧工厂","稻、麦、黍、稷、粱、菽的栽培，育秧、耘耔、骨灰蘸根、筒车灌田。"],
+ ["卷二","乃服","养蚕织造","纺织 · 蚕桑","缫丝机 · 无梭织机","养蚕、缫丝、纺纱、织造，腰机与花楼的构造。"],
+ ["卷三","彰施","草木染色","染料 · 染色","植物染 · 活性染料","蓝靛、红花、栀子等植物染料的提取与媒染套色。"],
+ ["卷四","粹精","谷物加工","粮食加工 · 机械","碾米机 · 面粉加工","谷物的脱壳、碾磨与扬簸，水碓、风车、石磨。"],
+ ["卷五","作咸","五盐制法","制盐 · 盐化工","日晒盐场 · 井矿盐","海盐、池盐、井盐、土盐、崖盐五法。"],
+ ["卷六","甘嗜","制糖酿蜜","制糖 · 发酵","机制糖 · 麦芽糖","甘蔗的轧榨与制糖，蜂蜜的收采，饴糖的熬制。"],
+ ["卷七","陶埏","陶瓷砖瓦","陶瓷 · 耐火材料","景德镇手作 · 工业窑炉","砖瓦与景德镇瓷器：淘泥、拉坯、修坯、上釉、装窑、烧造。"],
+ ["卷八","冶铸","铸造钱钟","冶金 · 铸造","精密铸造 · 失蜡法叶片","铸钱、铸钟、铸锅、铸像，泥范与失蜡法。"],
+ ["卷九","舟车","水密隔舱","造船 · 木作","木船营造 · 榫卯结构","漕船与海舟的结构与营造，车舆、轮毂、辐辋。"],
+ ["卷十","锤锻","冷锻淬火","锻压 · 金属加工","锻件 · 热处理","铁、铜的锻打、焊接、冷锻与淬火。"],
+ ["卷十一","燔石","烧煤炼灰","矿业 · 石灰 · 煤炭","石灰窑 · 煤炭开采","煤的分类与开采，石灰、矾、硫的烧炼。"],
+ ["卷十二","膏液","榨油取脂","油脂 · 榨油","古法榨油 · 浸出法","麻、豆、菜油、柏油等的榨取。"],
+ ["卷十三","杀青","造纸全法","造纸 · 纤维材料","手工竹纸 · 再生纸","竹纸、皮纸、还魂纸的抄造：斩竹、煮楻、抄纸、焙干。"],
+ ["卷十四","五金","金银铜铁","金属冶炼 · 分离","有色冶金 · 金银提纯","金、银、铜、铁、锡、铅的采炼与分离。"],
+ ["卷十五","佳兵","弓矢火器","兵器 · 火药","烟花火药 · 冷兵器研究","弓、矢、弩的制造，火药的配比与火器。"],
+ ["卷十六","丹青","朱砂烟墨","颜料 · 墨","矿物颜料 · 墨","朱砂、烟墨与各种颜料的炼制。"],
+ ["卷十七","曲蘖","制曲酿酒","酿造 · 制曲","白酒制曲 · 酵母","酒曲的制作与酿酒的方法。"],
+ ["卷十八","珠玉","采珠琢玉","宝玉石 · 采珠","珠宝鉴定 · 人工养珠","珍珠、宝石与玉的采掘、琢制与辨伪。"]
+];
+var GRP=[0,0,0,0,0,0,1,1,1,1,1,1,1,2,2,2,2,2];
+var GC=["#8A6633","#1B3A5C","#A5382A"];
+var LEFT=[["禾谷","稻 麦 黍 稷 粟 菽",[0,3,16]],["纤维","蚕丝 棉麻 葛苎",[1,12]],["草木","染料 油料 甘蔗",[2,5,11]],["水土","海水 盐卤 陶土",[4,6]],["竹木","杉 楠 竹 材",[8,12]],["金石","铜铁 金银 煤矾 璞玉",[7,13,9,10,15,17]],["火工","硝石 硫黄 木炭",[14,10]]];
+var RIGHT=[["食","米 盐 糖 酒 油",[0,3,4,5,11,16]],["衣","丝 布 染 采",[1,2]],["居","陶瓷 砖瓦",[6]],["行","舟 车 漕运",[8]],["器","铜 铁 冶锻",[7,9,13]],["兵","弓矢 火药 砒石",[14,10]],["文","纸 墨 丹青 珠玉",[12,15,17]],["财","钱 币",[7,13]]];
+var EV=[["1637","涂本 · 初刻本","江西分宜，涂绍煃刊。现存最早刻本，后世诸本多由此出。",0],["1771","菅生堂本 · 和刻本","日本大坂明和八年翻刻涂本，最早的海外刻本。",1],["1929","陶本 · 涉园重刻","陶湘以涉园名义重刻影印，使明刻本重新可见。",0],["1966","英译本","美国宾夕法尼亚州立大学出版社，首个完整英译本。",2],["1969","日文译注本","薮内清译注，平凡社·东洋文库。",1]];
+
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e}
+var leftEl=document.getElementById('left'), midEl=document.getElementById('mid'), rightEl=document.getElementById('right'), hint=document.getElementById('hint');
+leftEl.appendChild(el('h3','','自然之物'));
+midEl.appendChild(el('h3','','十八卷工艺'));
+rightEl.appendChild(el('h3','','民生日用'));
+LEFT.forEach(function(o,i){var b=el('button','item','<span class="t">'+o[0]+'</span><span class="d">'+o[1]+'</span>');b.dataset.side='L';b.dataset.i=i;leftEl.appendChild(b)});
+RIGHT.forEach(function(o,i){var b=el('button','item','<span class="t">'+o[0]+'</span><span class="d">'+o[1]+'</span>');b.dataset.side='R';b.dataset.i=i;rightEl.appendChild(b)});
+VOLS.forEach(function(v,i){var b=el('button','item','<span class="num">'+v[0]+'</span><span class="t">'+v[1]+'</span><span class="kw">'+v[2]+'</span>');b.style.color=GC[GRP[i]];b.dataset.v=i;midEl.appendChild(b)});
+var midItems=[].slice.call(midEl.querySelectorAll('.item'));
+var sideItems=[].slice.call(document.querySelectorAll('.item[data-side]'));
+
+function clearFlow(){
+  sideItems.forEach(function(x){x.classList.remove('on')});
+  midItems.forEach(function(x){x.classList.remove('hit','dim')});
+  hint.innerHTML='未选择 · 共 18 卷，7 类自然之物，8 类民生日用。';
+}
+function pick(side,i){
+  clearFlow();
+  var arr=side==='L'?LEFT:RIGHT, o=arr[i], set=o[2];
+  var btn=document.querySelector('.item[data-side="'+side+'"][data-i="'+i+'"]');btn.classList.add('on');
+  midItems.forEach(function(x){var k=+x.dataset.v;if(set.indexOf(k)>=0){x.classList.add('hit')}else{x.classList.add('dim')}});
+  hint.innerHTML=(side==='L'?'自然之物 · ':'民生日用 · ')+'<b>'+o[0]+'</b> → 连通 '+set.length+' 卷：'+set.map(function(k){return VOLS[k][1]}).join(' · ');
+}
+sideItems.forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.side,+b.dataset.i)})});
+
+var vg=document.getElementById('vols1'),detail=document.getElementById('detail');
+VOLS.forEach(function(v,i){var b=el('button','vol'+(GRP[i]===1?' m':GRP[i]===2?' l':''),'<span class="i">'+v[0]+'</span><div class="n">'+v[1]+'</div>');b.dataset.i=i;vg.appendChild(b)});
+function showVol(i){
+  [].slice.call(vg.children).forEach(function(x){x.classList.toggle('on',+x.dataset.i===i)});
+  var v=VOLS[i];
+  detail.innerHTML='<div><div class="big">'+v[1]+'</div><div class="meta">'+v[0]+' · '+(GRP[i]===0?'上编 衣食用度':GRP[i]===1?'中编 器用造作':'下编 金石鼓铸')+'</div></div>'
+   +'<div class="txt"><span class="tag">'+v[3]+'</span><p>'+v[5]+'</p><p style="margin-top:10px;color:#7C766A">今例：'+v[4]+'</p></div>';
+}
+[].slice.call(vg.children).forEach(function(b){b.addEventListener('click',function(){showVol(+b.dataset.i)})});
+
+var tl=document.getElementById('tl'),readout=document.getElementById('readout');
+tl.innerHTML='<div class="line" id="line"></div>';
+var line=document.getElementById('line');
+var X0=1637,X1=1980;
+EV.forEach(function(e,i){
+  var p=(+e[0]-X0)/(X1-X0)*100;
+  var m=el('div','mk'+(i===0?' red':i===1?' blue':i===3?' red':i===4?' blue':''),'');
+  var lb=el('div','lb','<b>'+e[0]+'</b><i>'+e[1]+'</i>');
+  if(i===3){lb.style.top='82px'}
+  if(i===4){lb.style.top='140px'}
+  m.appendChild(lb);
+  m.style.left=p+'%';m.dataset.i=i;line.appendChild(m);
+});
+function showEv(i){
+  [].slice.call(line.children).forEach(function(x){x.classList.toggle('on',+x.dataset.i===i)});
+  var e=EV[i];
+  readout.innerHTML='<b>'+e[0]+'　'+e[1]+'</b><p>'+e[2]+'</p>';
+}
+[].slice.call(line.children).forEach(function(m){m.addEventListener('click',function(){showEv(+m.dataset.i)})});
+
+/* 首屏默认状态，便于截图（?state= 控制） */
+var q=new URLSearchParams(location.search);
+var st=q.get('state');
+if(st==='flow'){pick('L',0)}
+else if(st==='vol'){showVol(12)}
+else if(st==='time'){showEv(2)}
+else{showVol(0);showEv(0)}
+</script>
+</body>
+</html>
